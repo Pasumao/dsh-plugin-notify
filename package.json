@@ -1,7 +1,7 @@
 {
   "name": "dsh-notify",
   "description": "Native Windows toast notifications for DeepSeek Harness (dsh), with a Windows-focused system prompt section. Pops the moment the agent stops running — finished / aborted / error / output limit / waiting for your choice / session closed — body labeled with workspace · session, so you can switch windows during long tasks and catch the toast instead of watching a spinner. Pure host-side, zero dependencies, zero build.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -21,10 +21,8 @@
   ],
   "scripts": {
     "smoke": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/smoke-notice.ps1",
-    "pack": "npm pack"
-  },
-  "peerDependencies": {
-    "@deepseek-ai/cordis": "^4.0.1"
+    "pack": "npm pack",
+    "selfcheck": "node scripts/selfcheck.mjs"
   },
   "engines": {
     "node": ">=22.5"

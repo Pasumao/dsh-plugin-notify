@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1] - 2026-11-28
+
+- 元数据：移除 `peerDependencies` 中的 `@deepseek-ai/cordis`——源码只用 Node 内置模块、从不 import cordis，该 peer 留着只会在全新 profile 安装时打印无意义的 peer 警告；本插件不声明 `engines.dsh` / dsh peer，兼容闸门不限宿主版本（保守策略不变）；
+- 元数据：npm scripts 补 `selfcheck`（对应 `scripts/selfcheck.mjs`，此前只能手动跑）；版本 0.2.0 → 0.2.1；
+- 兼容性体检（dsh 0.2.2-rc.5 类型声明逐符号核对，lib 代码零改动）：`ctx.systemPrompt.section()`（返回 disposer）、`agent/status` / `agent/disposed` 事件、`ctx.agents.list()`、`ctx.workspaceRegistry.list()`、`ctx.sessionTitle.get()`、`turn/end` 原因枚举（completed / aborted / error / interrupted / max-tokens / blocked）、`ask_user_question` 工具名、`delegationDepth` 字段——全部仍在、签名一致；
+- 文档：README（中/英）安装命令去掉过时的 web profile 写法（改通用 `--profile <profile>`）、「重启 dsh web」改为「重启 dsh」、测试节补 selfcheck 用法、兼容性行补记 0.2.2-rc.5 核对结论。
+
 ## [0.2.0] - 2026-09-30
 
 - **移除系统托盘图标功能（整体砍掉）**：删除 `tray` 配置项、`webUrl` 配置项、`scripts/tray.ps1`、`assets/dsh.ico` 及 lib 内全部托盘 spawn / 清理逻辑；插件只保留 Windows 原生 Toast 通知功能；

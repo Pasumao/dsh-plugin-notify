@@ -40,10 +40,10 @@
 ## 安装
 
 ```powershell
-dsh plugin --profile web add dsh-notify
+dsh plugin --profile <你的 profile> add dsh-notify
 ```
 
-GitHub 安装：`dsh plugin --profile web add github:Pasumao/dsh-plugin-notify`
+GitHub 安装：`dsh plugin --profile <你的 profile> add github:Pasumao/dsh-plugin-notify`
 
 源码安装（本地开发 / 调试）：
 
@@ -54,9 +54,9 @@ npm install
 # 以 link: 方式挂载进 profile（包名 dsh-notify）
 ```
 
-装完重启 `dsh web` 即生效。
+装完重启 dsh 即生效（DSH Desktop 用户重启应用即可）。
 
-> 兼容性：Windows 10/11 · Node ≥ 22.5 · 实测于 DSH `0.2.0-rc.2`。
+> 兼容性：Windows 10/11 · Node ≥ 22.5 · 实测于 DSH `0.2.0-rc.2`；0.2.2-rc.5 经全部宿主 API 逐符号核对无破坏。
 
 ## 配置
 
@@ -72,6 +72,7 @@ npm install
 ## 测试
 
 ```powershell
+node scripts/selfcheck.mjs      # 结构自检（离线、零依赖）
 node scripts/test-harness.mjs   # 弹三条真实 Toast 自测
 ```
 
@@ -88,13 +89,13 @@ node scripts/test-harness.mjs   # 弹三条真实 Toast 自测
 
 | 插件（npm） | GitHub | 说明 |
 |---|---|---|
-| [dsh-plugin-choice-refresh](https://www.npmjs.com/package/dsh-plugin-choice-refresh) | [GitHub 仓库](https://github.com/Pasumao/dsh-plugin-choice-refresh) | 选择增强：重新生成选项 / 更多选项 |
 | [dsh-plugin-dev-kb](https://www.npmjs.com/package/dsh-plugin-dev-kb) | [GitHub 仓库](https://github.com/Pasumao/dsh-plugin-dev-kb) | 插件开发知识库（官方文档完整镜像 + 技能） |
 | [dsh-plugin-image-tools](https://www.npmjs.com/package/dsh-plugin-image-tools) | [GitHub 仓库](https://github.com/Pasumao/dsh-plugin-image-tools) | 图片选择卡 + 回复内嵌图片 + 盲模型收图 |
 | [dsh-plugin-table-zoom](https://www.npmjs.com/package/dsh-plugin-table-zoom) | [GitHub 仓库](https://github.com/Pasumao/dsh-plugin-table-zoom) | 聊天长表格浮窗查看 + 一键复制 Markdown |
 | [dsh-plugin-windows-guard](https://www.npmjs.com/package/dsh-plugin-windows-guard) | [GitHub 仓库](https://github.com/Pasumao/dsh-plugin-windows-guard) | Windows 环境防坑：守则技能 + 乱码检测 / 危险写拦截 / 编码诊断修复 |
 | [dsh-plugin-context-trim](https://www.npmjs.com/package/dsh-plugin-context-trim) | [GitHub 仓库](https://github.com/Pasumao/dsh-plugin-context-trim) | 会话注入门控：skill / tool / 提示词段落按会话裁剪 |
 | [dsh-plugin-future-session](https://www.npmjs.com/package/dsh-plugin-future-session) | [GitHub 仓库](https://github.com/Pasumao/dsh-plugin-future-session) | 现实/未来会话：工具调用由继承全部上下文的未来会话代执行，主上下文只保留「一次调用+一份结论」 |
+| [dsh-plugin-agentos](https://www.npmjs.com/package/dsh-plugin-agentos) | [GitHub 仓库](https://github.com/Pasumao/dsh-plugin-agentos) | Agent OS 调度网关：并发/队列/重试/优雅停机 + 混合通道智能调度 |
 > 本系列其余插件见 [Pasumao · dsh 插件](https://github.com/Pasumao)；觉得好用欢迎到 GitHub 点 ⭐。
 
 ## AI 生成声明

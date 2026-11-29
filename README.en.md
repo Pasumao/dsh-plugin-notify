@@ -40,10 +40,10 @@ Zero runtime dependencies, zero build; one `dsh plugin add` command and it's rea
 ## Installation
 
 ```powershell
-dsh plugin --profile web add dsh-notify
+dsh plugin --profile <your-profile> add dsh-notify
 ```
 
-Install from GitHub: `dsh plugin --profile web add github:Pasumao/dsh-plugin-notify`
+Install from GitHub: `dsh plugin --profile <your-profile> add github:Pasumao/dsh-plugin-notify`
 
 Install from source (local development / debugging):
 
@@ -54,9 +54,9 @@ npm install
 # Mount into the profile as a link: dependency (package name: dsh-notify)
 ```
 
-After installing, restart `dsh web` and the plugin is active.
+After installing, restart dsh (restart the DSH Desktop app if that is what you use) and the plugin is active.
 
-> Compatibility: Windows 10/11 · Node ≥ 22.5 · tested on DSH `0.2.0-rc.2`.
+> Compatibility: Windows 10/11 · Node ≥ 22.5 · tested on DSH `0.2.0-rc.2`; verified compatible with 0.2.2-rc.5 via a full host-API audit.
 
 ## Configuration
 
@@ -72,6 +72,7 @@ Override the config in the profile's `cordis.patch.yml` under the id `dsh-plugin
 ## Testing
 
 ```powershell
+node scripts/selfcheck.mjs      # Structural self-check (offline, zero dependencies)
 node scripts/test-harness.mjs   # Fires three real Toast notifications as a self-test
 ```
 
@@ -87,13 +88,13 @@ This plugin is part of the **Pasumao dsh plugin ecosystem**; the published plugi
 
 | Plugin (npm) | GitHub | Description |
 |---|---|---|
-| [dsh-plugin-choice-refresh](https://www.npmjs.com/package/dsh-plugin-choice-refresh) | [GitHub repo](https://github.com/Pasumao/dsh-plugin-choice-refresh) | Choice enhancements: regenerate options / more options |
 | [dsh-plugin-dev-kb](https://www.npmjs.com/package/dsh-plugin-dev-kb) | [GitHub repo](https://github.com/Pasumao/dsh-plugin-dev-kb) | Plugin development knowledge base (full mirror of official docs + skills) |
 | [dsh-plugin-image-tools](https://www.npmjs.com/package/dsh-plugin-image-tools) | [GitHub repo](https://github.com/Pasumao/dsh-plugin-image-tools) | Image choice cards + inline images in replies + image pickup for blind models |
 | [dsh-plugin-table-zoom](https://www.npmjs.com/package/dsh-plugin-table-zoom) | [GitHub repo](https://github.com/Pasumao/dsh-plugin-table-zoom) | Floating window for long chat tables + one-click Markdown copy |
 | [dsh-plugin-windows-guard](https://www.npmjs.com/package/dsh-plugin-windows-guard) | [GitHub repo](https://github.com/Pasumao/dsh-plugin-windows-guard) | Windows environment guard: rule skills + mojibake detection / dangerous-write interception / encoding diagnosis & repair |
-| [dsh-plugin-workbench](https://www.npmjs.com/package/dsh-plugin-workbench) | [GitHub repo](https://github.com/Pasumao/dsh-plugin-workbench) | VS Code-style file explorer + editable preview (deprecated: dsh 0.1.5 ships a built-in file tree and doc preview) |
 | [dsh-plugin-context-trim](https://www.npmjs.com/package/dsh-plugin-context-trim) | [GitHub repo](https://github.com/Pasumao/dsh-plugin-context-trim) | Per-session injection gate: trim skills / tools / prompt sections per session |
+| [dsh-plugin-future-session](https://www.npmjs.com/package/dsh-plugin-future-session) | [GitHub repo](https://github.com/Pasumao/dsh-plugin-future-session) | Real/future sessions: tool calls are executed by a future session inheriting the full context; the main context keeps only "one call + one conclusion" |
+| [dsh-plugin-agentos](https://www.npmjs.com/package/dsh-plugin-agentos) | [GitHub repo](https://github.com/Pasumao/dsh-plugin-agentos) | Agent OS scheduling gateway: concurrency / queues / retries / graceful shutdown + mixed-channel smart scheduling |
 
 > For the other plugins in the series, see [Pasumao · dsh plugins](https://github.com/Pasumao); if you find them useful, a ⭐ on GitHub is appreciated.
 
