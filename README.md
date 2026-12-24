@@ -12,9 +12,9 @@
 
 [**中文**](./README.md) | [English](./README.en.md)
 
-**Windows 原生通知插件**：agent 不再运行时（完成 / 停止 / 出错 / 等你选择 / 会话关闭）自动弹原生 Toast，正文第一行 `会话:xxx`、第二行 `工作区:xxx`（等你选择时为 `摘要:xxx`、`会话:xxx`）——跑长任务时切走窗口，瞄一眼通知就知道跑完了没。
+**Windows 原生通知插件**：agent 不再运行时（完成 / 停止 / 出错 / 等你选择 / 会话关闭）自动弹原生 Toast，正文第一行 `会话:xxx`、第二行 `工作区:xxx`（等你选择时为 `摘要:xxx`、`会话:xxx`）；点击通知会直接跳回对应的 DSH 会话对话——跑长任务时切走窗口，瞄一眼就知道跑完了没，点一下就能回去看结果。
 
-零运行时依赖、零构建，`dsh plugin add` 一条命令装完即用。
+零运行时依赖、零构建（host 端 ESM + 手写浏览器半区），`dsh plugin add` 一条命令装完即用。
 
 ## 通知正文
 
@@ -35,6 +35,7 @@
 ## 功能
 
 - **Windows 原生 Toast 通知**：agent 不再运行时（完成 / 停止 / 出错 / 达到输出上限 / 等你选择 / 会话关闭）自动弹系统通知；普通通知固定两行——第一行 `会话:xxx`、第二行 `工作区:xxx`；等你选择通知固定三行——标题、`摘要:xxx`、`会话:xxx`（不显示工作区），不再重复任务标题与时间；
+- **点击通知跳回会话**：点击任意一条通知，Windows 通过当前用户级的 `dshnotify://` 协议处理器写入点击信箱并聚焦 DSH，页面随即用 `uiWorkspace.openSession()` 切回通知对应的会话对话（10 分钟有效的点击在 1 秒内完成跳转；会话已失效或 DSH 未注册 `dsh://open` 时安全忽略/仅聚焦窗口，不影响通知）；
 - **防刷屏**：`rootsOnly` 默认仅根会话通知，子代理不刷屏；`cooldownMs` 同会话同类型两次通知最小间隔；
 - **安全加固**：弹通知的子进程环境变量经清洗（剔除含 KEY / SECRET / TOKEN / PASSWORD 的变量），不残留凭据与多余进程；
 - **Windows 环境系统提示段落**：向 agent 系统提示词注入一段 Windows 环境要点（编码 / 路径 / 进程防坑提示），随总开关 `enabled` 一并启停；
@@ -64,9 +65,9 @@ npm install
 # 以 link: 方式挂载进 profile（包名 dsh-notify）
 ```
 
-装完重启 dsh 即生效（DSH Desktop 用户重启应用即可）。
+装完重启 dsh 即生效（DSH Desktop 用户重启应用即可）。插件加载时会自动在当前用户注册表写入 `HKCU\Software\Classes\dshnotify` 协议处理器；点击处理脚本用 `conhost --headless` 运行 PowerShell 5.1，不弹控制台窗口。
 
-> 兼容性：Windows 10/11 · Node ≥ 22.5 · 0.3.0-rc.5 经全部宿主 API 核对无破坏。
+> 兼容性：Windows 10 1809+ / Windows 11 · Node ≥ 22.5 · 0.3.0-rc.5 经全部宿主 API 核对无破坏。
 
 ## 配置
 
@@ -84,6 +85,7 @@ npm install
 ```powershell
 node scripts/selfcheck.mjs      # 结构自检（离线、零依赖）
 node scripts/test-format.mjs    # 文案/标签解析离线单测（不弹 Toast）
+node scripts/test-click.mjs     # 通知点击跳转离线单测（不弹 Toast、不写注册表）
 node scripts/test-harness.mjs   # 弹三条真实 Toast 自测
 ```
 
@@ -93,6 +95,11 @@ node scripts/test-harness.mjs   # 弹三条真实 Toast 自测
   以及是否处于专注助手 / 勿扰时段；
 - **只想根会话通知？** 保持默认 `rootsOnly: true`；需要观察子代理时再改为 `false`；
 - **通知太频繁？** 调大 `cooldownMs`（默认 10000ms）即可。
+- **点击通知没跳回会话？** 先确认插件加载完成后 DSH 已重启；再检查注册表 `HKCU\Software\Classes\dshnotify\shell\open\command` 是否存在。若曾用旧版覆盖安装，重启 DSH 会重新注册。卸载插件后如需清理协议项：
+
+  ```powershell
+  reg delete HKCU\Software\Classes\dshnotify /f
+  ```
 
 ## 相关插件
 

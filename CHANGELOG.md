@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0] - 2026-12-24
+
+- **点击通知跳回对应会话**：Toast 改为 `activationType="protocol"`，点击目标为 `dshnotify://open?session=<sessionId>`；host 插件加载时自动注册当前用户级协议处理器 `HKCU\Software\Classes\dshnotify`，处理脚本 `scripts/toast-click.ps1` 由 `conhost --headless` + PowerShell 5.1 运行（无控制台窗口、不依赖 VBScript），校验会话 id 后原子写入点击信箱 `%LOCALAPPDATA%\dsh-notify\click.json`，再拉起 `dsh://open` 聚焦 DSH；
+- **浏览器半区**：新增零构建手写 bundle `lib/client.js`（`dsh.client` + `exports["./client"]` 声明），每秒轮询 Host 新增的 `GET /api/notify.click` 路由（窗口重新聚焦时立即轮询），拿到 10 分钟内有效的会话 id 后调用 `uiWorkspace.openSession(sessionId)` 切回对应对话；未知/失效会话、Host 或页面服务缺失均容错降级，不影响通知本身；
+- **测试与自检**：新增 `scripts/test-click.mjs`（8 项离线单测：会话 id 白名单与 protocol URI、conhost handler/注册表参数、点击信箱消费与过期/损坏丢弃、fetch 响应、`connection` 注入时路由注册）；`npm test` 改为依次运行 `test-format`、`test-click`、`selfcheck`；`selfcheck` 增加 client 入口与新增文件检查；
+- **文档与元数据**：版本 0.2.2 → 0.3.0；README（中/英）、设计文稿补点击跳转说明、Windows 10 1809+ 兼容性、卸载清理注册表命令；package.json 增加 `./client` 导出与 `dsh.client` 元数据并更新 description。
+
 ## [0.2.2] - 2026-12-24
 
 - **通知版式修复**：标题与正文第一行不再重复任务状态，去掉括号、时间和任务摘要重复；普通通知固定为「标题 + `会话:xxx` + `工作区:xxx`」，等你选择通知固定为「标题 + `摘要:xxx` + `会话:xxx`」（不显示工作区），覆盖完成 / 停止 / 出错 / 达到输出上限 / 回合阻断 / 会话关闭全部类型；

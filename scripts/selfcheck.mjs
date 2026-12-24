@@ -16,9 +16,22 @@ else {
     failures.push(`入口不存在: ${pkg.main}`);
   if (pkg.dsh?.bundle?.patch && !existsSync(join(root, pkg.dsh.bundle.patch)))
     failures.push(`bundle patch 不存在: ${pkg.dsh.bundle.patch}`);
+  const clientExport = pkg.exports?.["./client"];
+  const clientPath = typeof clientExport === "string" ? clientExport : clientExport?.default;
+  if (clientPath && !existsSync(join(root, clientPath)))
+    failures.push(`client 入口不存在: ${clientPath}`);
+  if (pkg.dsh?.client && !clientPath)
+    failures.push("声明了 dsh.client 但缺 exports[\"./client\"]");
 }
 
-for (const f of ["README.md", "LICENSE"]) {
+for (const f of [
+  "README.md",
+  "LICENSE",
+  "lib/click.js",
+  "lib/client.js",
+  "scripts/toast-click.ps1",
+  "scripts/test-click.mjs",
+]) {
   if (!existsSync(join(root, f))) failures.push(`缺 ${f}`);
 }
 
