@@ -12,19 +12,29 @@
 
 [中文](./README.md) | **English**
 
-**Native Windows toast notifications for dsh**: when the agent stops running (finished / aborted / error / waiting for your choice / session closed), a native Windows Toast pops up automatically with the body labeled "workspace · session" — switch away from the window during long tasks and one glance at the toast tells you whether it's done.
+**Native Windows toast notifications for dsh**: when the agent stops running (finished / aborted / error / waiting for your choice / session closed), a native Windows Toast pops up automatically with two body lines: `会话:xxx` then `工作区:xxx` (for the waiting notification: `摘要:xxx` then `会话:xxx`) — switch away from the window during long tasks and one glance at the toast tells you whether it's done.
 
 Zero runtime dependencies, zero build; one `dsh plugin add` command and it's ready to use.
 
-## Screenshot
+## Message layout
 
-![dsh-notify in action: a native Windows Toast notification](docs/notify-toast.png)
+A regular notification (delivered as a native Windows Toast; example title `dsh · 任务完成`, two body lines):
 
-> Real Windows Toast capture: the body is labeled "workspace · session".
+```text
+会话:查询当前运行的dsh版本
+工作区:dsh-notify
+```
+
+A waiting-for-choice notification (example title `dsh · 在等你选择`, two body lines):
+
+```text
+摘要:修复通知里会话名展示
+会话:查询当前运行的dsh版本
+```
 
 ## Features
 
-- **Native Windows Toast notifications**: when the agent stops running (finished / aborted / error / output limit reached / waiting for your choice / session closed), a system notification pops up automatically with the body labeled "workspace · session" — tell at a glance which session finished;
+- **Native Windows Toast notifications**: when the agent stops running (finished / aborted / error / output limit reached / waiting for your choice / session closed), a system notification pops up automatically; regular notifications show two fixed body lines — `会话:xxx` then `工作区:xxx` — while the waiting notification has three lines: title, `摘要:xxx`, `会话:xxx` (no workspace), with no duplicate task title or timestamp;
 - **Anti-spam**: `rootsOnly` defaults to notifying only root sessions, so subagents won't flood you; `cooldownMs` sets the minimum interval between two notifications of the same type in the same session;
 - **Security hardening**: the notification child process runs with a sanitized environment (variables whose names contain KEY / SECRET / TOKEN / PASSWORD are stripped, preventing credential leaks) — no leftover credentials or stray processes;
 - **Windows environment system-prompt section**: injects a short Windows environment essentials section (encoding / path / process guardrails) into the agent's system prompt, toggled together with the master `enabled` switch;
@@ -34,7 +44,7 @@ Zero runtime dependencies, zero build; one `dsh plugin add` command and it's rea
 
 - **Switch windows during long tasks**: while a long LLM generation / batch job runs, switch to another app; when it ends, a toast pops up and one glance tells you the result;
 - **Unattended batch jobs**: run multiple rounds overnight and get a Toast when everything is done — no need to keep watching the page;
-- **Multiple sessions at once**: run several workspace sessions simultaneously; each notification body carries the "workspace · session" label, so nothing gets mixed up;
+- **Multiple sessions at once**: run several workspace sessions simultaneously; each notification body carries the session name and workspace label, so nothing gets mixed up;
 - **Watching subagents**: keep the default `rootsOnly: true` when you only care about root-session results, and turn it off when you need to watch subagents.
 
 ## Installation
@@ -56,7 +66,7 @@ npm install
 
 After installing, restart dsh (restart the DSH Desktop app if that is what you use) and the plugin is active.
 
-> Compatibility: Windows 10/11 · Node ≥ 22.5 · tested on DSH `0.2.0-rc.2`; verified compatible with 0.2.2-rc.5 via a full host-API audit.
+> Compatibility: Windows 10/11 · Node ≥ 22.5 · verified compatible with 0.3.0-rc.5 via a full host-API audit.
 
 ## Configuration
 
@@ -73,6 +83,7 @@ Override the config in the profile's `cordis.patch.yml` under the id `dsh-plugin
 
 ```powershell
 node scripts/selfcheck.mjs      # Structural self-check (offline, zero dependencies)
+node scripts/test-format.mjs    # Offline unit tests for message text / label resolution (no toast)
 node scripts/test-harness.mjs   # Fires three real Toast notifications as a self-test
 ```
 

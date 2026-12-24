@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2] - 2026-12-24
+
+- **通知版式修复**：标题与正文第一行不再重复任务状态，去掉括号、时间和任务摘要重复；普通通知固定为「标题 + `会话:xxx` + `工作区:xxx`」，等你选择通知固定为「标题 + `摘要:xxx` + `会话:xxx`」（不显示工作区），覆盖完成 / 停止 / 出错 / 达到输出上限 / 回合阻断 / 会话关闭全部类型；
+- **修复 `#session` 短号兜底**：可选服务改为 `ctx.get('sessionTitle')` / `ctx.get('workspaceRegistry')` 读取（不再依赖未注入的 `ctx.sessionTitle` / `ctx.workspaceRegistry`）；会话标题解析顺序为 `sessionTitle` 服务 → 缓存的 `session/title` 事件 → `session.snapshotEvents()`（适配 0.3.0 不再提供 `session.events`）→ `未命名会话`，不再显示 `#sessionId`；
+- **测试**：新增 `scripts/test-format.mjs`（12 项离线单测，`npm test`）并补 `test` npm script；`test-harness.mjs` 改用 `ctx.get` 与 `snapshotEvents()` mock，新增 `session/title` 缓存场景；
+- **文档与元数据**：README（中/英）、设计文稿、npm description 同步新文案；兼容性说明更新为 0.3.0-rc.5 核对；版本 0.2.1 → 0.2.2。
+
 ## [0.2.1] - 2026-11-28
 
 - 元数据：移除 `peerDependencies` 中的 `@deepseek-ai/cordis`——源码只用 Node 内置模块、从不 import cordis，该 peer 留着只会在全新 profile 安装时打印无意义的 peer 警告；本插件不声明 `engines.dsh` / dsh peer，兼容闸门不限宿主版本（保守策略不变）；
