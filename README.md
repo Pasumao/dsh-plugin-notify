@@ -38,7 +38,6 @@
 - **点击通知跳回会话**：点击任意一条通知，Windows 通过当前用户级的 `dshnotify://` 协议处理器写入点击信箱并聚焦 DSH，页面随即用 `uiWorkspace.openSession()` 切回通知对应的会话对话（10 分钟有效的点击在 1 秒内完成跳转；会话已失效或 DSH 未注册 `dsh://open` 时安全忽略/仅聚焦窗口，不影响通知）；
 - **防刷屏**：`rootsOnly` 默认仅根会话通知，子代理不刷屏；`cooldownMs` 同会话同类型两次通知最小间隔；
 - **安全加固**：弹通知的子进程环境变量经清洗（剔除含 KEY / SECRET / TOKEN / PASSWORD 的变量），不残留凭据与多余进程；
-- **Windows 环境系统提示段落**：向 agent 系统提示词注入一段 Windows 环境要点（编码 / 路径 / 进程防坑提示），随总开关 `enabled` 一并启停；
 - **零运行时依赖、零构建**，`dsh plugin add` 一条命令装完即用。
 
 ## 使用场景
@@ -75,7 +74,7 @@ npm install
 
 | key | 默认 | 说明 |
 |---|---|---|
-| `enabled` | `true` | 插件总开关：同时控制 Toast 通知与系统提示段落注入 |
+| `enabled` | `true` | 插件总开关：控制 Toast 通知、协议处理器注册与点击跳转 |
 | `cooldownMs` | `10000` | 同会话同类型两次通知的最小间隔（毫秒） |
 | `rootsOnly` | `true` | 仅根会话通知，子代理不刷屏 |
 | `titlePrefix` | `'dsh'` | 通知标题前缀 |

@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.3.1] - 2026-12-26
+
+- **移除 Windows 环境系统提示段落注入**（0.2.0 引入）：删除 `inject: ['systemPrompt']` 声明、`WINDOWS_PROMPT_SECTION` 常量与 `ctx.systemPrompt.section()` 注册，插件回归「只做通知」。理由：该段落与通知职责无关，且其中「Shell 是 Windows PowerShell（5.1 兼容）」「`Set-Content -Encoding UTF8` 会写 BOM」「控制台输出默认 GBK」等断言在装有 PowerShell 7 / Git Bash 等第三方外壳的宿主上已经过期，会主动误导 agent；环境守则类注入应由专门插件按实际 shell 探测后再决定（讨论见 https://github.com/Pasumao/dsh-plugin-notify/issues/4）。
+- **文档与元数据**：README（中/英）删除该功能条并把 `enabled` 说明改为「控制 Toast 通知、协议处理器注册与点击跳转」，npm description 去掉 “with a Windows-focused system prompt section”；版本 0.3.0 → 0.3.1。
+
 ## [0.3.0] - 2026-12-24
 
 - **点击通知跳回对应会话**：Toast 改为 `activationType="protocol"`，点击目标为 `dshnotify://open?session=<sessionId>`；host 插件加载时自动注册当前用户级协议处理器 `HKCU\Software\Classes\dshnotify`，处理脚本 `scripts/toast-click.ps1` 由 `conhost --headless` + PowerShell 5.1 运行（无控制台窗口、不依赖 VBScript），校验会话 id 后原子写入点击信箱 `%LOCALAPPDATA%\dsh-notify\click.json`，再拉起 `dsh://open` 聚焦 DSH；

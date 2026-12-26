@@ -1,7 +1,7 @@
 {
   "name": "dsh-notify",
-  "description": "Native Windows toast notifications for DeepSeek Harness (dsh), with a Windows-focused system prompt section. Pops the moment the agent stops running — finished / aborted / error / output limit / waiting for your choice / session closed — with a session and workspace label (or task summary and session while waiting), and clicking the toast jumps straight to that conversation. Zero dependencies, zero build.",
-  "version": "0.3.0",
+  "description": "Native Windows toast notifications for DeepSeek Harness (dsh). Pops the moment the agent stops running — finished / aborted / error / output limit / waiting for your choice / session closed — with a session and workspace label (or task summary and session while waiting), and clicking the toast jumps straight to that conversation. Zero dependencies, zero build.",
+  "version": "0.3.1",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
