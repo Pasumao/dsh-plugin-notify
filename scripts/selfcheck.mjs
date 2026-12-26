@@ -35,6 +35,31 @@ for (const f of [
   if (!existsSync(join(root, f))) failures.push(`缺 ${f}`);
 }
 
+// inject 声明完整性：代码实际触达的宿主服务必须全部声明——cordis 下未声明的
+// 服务在插件 ctx 上不可达，只会静默降级（校对批 H3 的根因）。
+const indexPath = join(root, "lib", "index.js");
+if (existsSync(indexPath)) {
+  const src = readFileSync(indexPath, "utf8");
+  const m = src.match(/export const inject = \[([^\]]*)\]/);
+  if (!m) failures.push("lib/index.js 缺 inject 声明");
+  else {
+    const declared = m[1]
+      .split(",")
+      .map((s) => s.trim().replace(/^['"]|['"]$/g, ""))
+      .filter(Boolean);
+    for (const svc of ["systemPrompt", "workspaceRegistry", "sessionTitle", "agents"]) {
+      if (!declared.includes(svc)) failures.push(`inject 缺声明: ${svc}`);
+    }
+  }
+  // 服务声明后 format.js 应直访 ctx.<name>，不再走 ctx.get/optionalService 绕行。
+  const formatPath = join(root, "lib", "format.js");
+  if (existsSync(formatPath)) {
+    const fmt = readFileSync(formatPath, "utf8");
+    if (fmt.includes("optionalService") || fmt.includes("ctx.get("))
+      failures.push("lib/format.js 仍用 ctx.get/optionalService 绕行（inject 声明后应直访）");
+  }
+}
+
 if (failures.length) {
   for (const f of failures) console.error(`[FAIL] ${f}`);
   console.error(`${failures.length} 项失败`);

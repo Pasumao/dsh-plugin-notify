@@ -135,9 +135,11 @@ const { apply } = await import('../lib/index.js')
 
 await test('apply 注入 connection 时注册 GET /api/notify.click', async () => {
   const routes = []
+  // inject 声明后的真实形态：workspaceRegistry / sessionTitle / agents 直挂 ctx。
   const ctx = {
+    workspaceRegistry: { list: () => [] },
+    sessionTitle: { get: () => undefined },
     agents: { list: () => [] },
-    get: () => undefined,
     on: () => () => {},
     effect: (fn) => {
       fn()

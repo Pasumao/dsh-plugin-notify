@@ -18,19 +18,25 @@ function test(name, fn) {
   console.log(`  ok ${name}`)
 }
 
-/** 用 ctx.get 提供可选服务；故意不把服务挂在 ctx 顶层，模拟真实 Cordis。 */
+/**
+ * 模拟 inject 声明后的真实 Cordis：已声明服务直接挂在 ctx 顶层属性上。
+ * Error 值模拟「直访该属性即抛错」的异常宿主，用于验证降级守卫。
+ */
 function mockCtx(services = {}) {
-  return {
-    get(name) {
-      if (services[name] instanceof Error) throw services[name]
-      return services[name]
-    },
+  const ctx = {}
+  for (const [name, value] of Object.entries(services)) {
+    if (value instanceof Error) {
+      Object.defineProperty(ctx, name, { enumerable: true, get() { throw value } })
+    } else {
+      ctx[name] = value
+    }
   }
+  return ctx
 }
 
 console.log('resolveSessionLabel')
 
-test('优先使用 ctx.get("sessionTitle") 服务', () => {
+test('优先使用已注入的 ctx.sessionTitle 服务', () => {
   const ctx = mockCtx({
     sessionTitle: {
       get: (session) => (session.id === 's1' ? { title: '查询当前运行的dsh版本' } : undefined),
@@ -43,7 +49,7 @@ test('优先使用 ctx.get("sessionTitle") 服务', () => {
   assert.equal(resolveSessionLabel(ctx, session), '查询当前运行的dsh版本')
 })
 
-test('服务不可用时折 session.snapshotEvents() 的 session/title', () => {
+test('服务缺失时折 session.snapshotEvents() 的 session/title', () => {
   const ctx = mockCtx()
   const session = {
     id: 's1',
@@ -55,13 +61,29 @@ test('服务不可用时折 session.snapshotEvents() 的 session/title', () => {
   assert.equal(resolveSessionLabel(ctx, session), '修复通知里会话名展示')
 })
 
-test('服务抛错时仍能折 snapshotEvents()', () => {
-  const ctx = mockCtx({ sessionTitle: new Error('not injected') })
+test('服务方法抛错（会话已关闭）时仍能折 snapshotEvents()', () => {
+  const ctx = mockCtx({
+    sessionTitle: { get: () => { throw new Error('session not live') } },
+  })
   const session = {
     id: 's1',
     snapshotEvents: () => [{ type: 'session/title', data: { title: '画一只赛博朋克猫' } }],
   }
   assert.equal(resolveSessionLabel(ctx, session), '画一只赛博朋克猫')
+})
+
+test('服务无 get 方法 / 直访抛错时降级守卫兜底', () => {
+  const session = {
+    id: 's1',
+    snapshotEvents: () => [{ type: 'session/title', data: { title: '日志标题' } }],
+  }
+  // 服务对象存在但没有 get：可选链守卫 → 折日志。
+  assert.equal(resolveSessionLabel(mockCtx({ sessionTitle: {} }), session), '日志标题')
+  // 直访属性即抛错（异常宿主）：try/catch 守卫 → 折日志。
+  assert.equal(
+    resolveSessionLabel(mockCtx({ sessionTitle: new Error('not injected') }), session),
+    '日志标题',
+  )
 })
 
 test('优先事件缓存，再折日志', () => {
@@ -94,6 +116,25 @@ test('按 workspaceRegistry.list() 的 sessionIds 匹配归属标题', () => {
 test('服务缺失时兜底会话 cwd 目录名', () => {
   const ctx = mockCtx()
   assert.equal(resolveWorkspaceLabel(ctx, { id: 's1', header: { cwd: 'D:\\dsh-workspace\\dsh-notify' } }), 'dsh-notify')
+})
+
+test('registry 无 list 方法 / list 抛错时降级守卫兜底 cwd', () => {
+  const session = { id: 's1', header: { cwd: 'D:\\dsh-workspace\\dsh-notify' } }
+  // 服务对象存在但没有 list：类型守卫 → cwd 兜底。
+  assert.equal(resolveWorkspaceLabel(mockCtx({ workspaceRegistry: {} }), session), 'dsh-notify')
+  // list 抛错：try/catch 守卫 → cwd 兜底。
+  assert.equal(
+    resolveWorkspaceLabel(
+      mockCtx({ workspaceRegistry: { list: () => { throw new Error('registry disposed') } } }),
+      session,
+    ),
+    'dsh-notify',
+  )
+  // 直访属性即抛错（异常宿主）：同样走 cwd 兜底。
+  assert.equal(
+    resolveWorkspaceLabel(mockCtx({ workspaceRegistry: new Error('not injected') }), session),
+    'dsh-notify',
+  )
 })
 
 console.log('composeNotification')

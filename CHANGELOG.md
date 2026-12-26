@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1] - 2026-12-26
+
+- **inject 声明补齐（校对批 H3）**：`export const inject` 由 `['systemPrompt']` 扩为 `['systemPrompt', 'workspaceRegistry', 'sessionTitle', 'agents']`——cordis 下未声明的服务在插件 ctx 上不可达，此前 `ctx.workspaceRegistry`（工作区归属匹配）、`ctx.sessionTitle`（会话标题首选路径）与 `ctx.agents`（激活时播种已 running 的 agent）均静默降级（会话名/工作区名退兜底、播种跳过）；`connection` 仍属可选服务，维持 `ctx.inject(['connection'], …)` 动态等待（静态声明会让无 connection 的宿主整个插件不加载）；
+- **兜底路径规范化**：`lib/format.js` 删除 `optionalService`/`ctx.get` 绕行写法，改为声明后的直访 `ctx.<name>`，保留「服务缺失/无方法/调用抛错 → 优雅降级」守卫（工作区退回 cwd 目录名，会话标题退回事件缓存与 `snapshotEvents()` 折日志），旧宿主缺服务不崩；agents 播种残段同走声明后的 `ctx.agents`（现行 `AgentRegistry.list(): Agent[]` 形状），守卫与 try/catch 保留；通知行为面不变，仅让声明的服务真正可达；
+- **自检同步**：`selfcheck` 新增 inject 声明完整性检查（四服务齐备）与 format.js 绕行写法清除检查；`test-format` mock 改为 inject 声明后的直挂属性形态，新增「服务方法抛错 / 服务无 get / 直访抛错 / registry 无 list」降级守卫断言；`test-click` 与 `test-harness` 的 mock ctx 同步补齐三服务直挂形状；
+- 版本 0.3.0 → 0.3.1。
+
 ## [0.3.0] - 2026-12-24
 
 - **点击通知跳回对应会话**：Toast 改为 `activationType="protocol"`，点击目标为 `dshnotify://open?session=<sessionId>`；host 插件加载时自动注册当前用户级协议处理器 `HKCU\Software\Classes\dshnotify`，处理脚本 `scripts/toast-click.ps1` 由 `conhost --headless` + PowerShell 5.1 运行（无控制台窗口、不依赖 VBScript），校验会话 id 后原子写入点击信箱 `%LOCALAPPDATA%\dsh-notify\click.json`，再拉起 `dsh://open` 聚焦 DSH；

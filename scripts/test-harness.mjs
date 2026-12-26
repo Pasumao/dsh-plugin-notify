@@ -17,7 +17,9 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 /** 记录 ctx.on 注册的处理器，便于手动派发事件。 */
 const handlers = new Map()
-const services = {
+// inject 声明后的真实 Cordis 形态：已声明服务（workspaceRegistry / sessionTitle /
+// agents）直接挂在 ctx 顶层属性上，插件内直访。
+const ctx = {
   /** mock workspaceRegistry：test-session 归属「dsh-notify」工作区。 */
   workspaceRegistry: {
     list: () => [
@@ -29,14 +31,12 @@ const services = {
       },
     ],
   },
-  // 故意不提供 sessionTitle 服务：验证「折 session.snapshotEvents()」路径。
-}
-const ctx = {
+  /**
+   * mock sessionTitle：对 test-session 返回无快照（服务在册但尚无标题），
+   * 验证「事件缓存 → snapshotEvents() 折日志」降级路径。
+   */
+  sessionTitle: { get: () => undefined },
   agents: { list: () => [] },
-  /** 真实 Cordis 通过 ctx.get(name) 取可选服务；不要求写进 inject。 */
-  get(name) {
-    return services[name]
-  },
   on(name, cb) {
     if (!handlers.has(name)) handlers.set(name, [])
     handlers.get(name).push(cb)
