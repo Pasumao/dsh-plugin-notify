@@ -47,7 +47,7 @@ if (existsSync(indexPath)) {
       .split(",")
       .map((s) => s.trim().replace(/^['"]|['"]$/g, ""))
       .filter(Boolean);
-    for (const svc of ["systemPrompt", "workspaceRegistry", "sessionTitle", "agents"]) {
+    for (const svc of ["workspaceRegistry", "sessionTitle", "agents"]) {
       if (!declared.includes(svc)) failures.push(`inject 缺声明: ${svc}`);
     }
   }

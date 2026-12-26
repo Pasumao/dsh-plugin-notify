@@ -38,7 +38,6 @@ A waiting-for-choice notification (example title `dsh · 在等你选择`, two b
 - **Click to jump back**: clicking any notification triggers the per-user `dshnotify://` protocol handler, which writes a click mailbox and focuses DSH; the page then calls `uiWorkspace.openSession()` to switch to the session that produced the notification (clicks are valid for 10 minutes; an expired/deleted session or missing `dsh://open` registration is ignored/focuses only, never affecting notifications);
 - **Anti-spam**: `rootsOnly` defaults to notifying only root sessions, so subagents won't flood you; `cooldownMs` sets the minimum interval between two notifications of the same type in the same session;
 - **Security hardening**: the notification child process runs with a sanitized environment (variables whose names contain KEY / SECRET / TOKEN / PASSWORD are stripped, preventing credential leaks) — no leftover credentials or stray processes;
-- **Windows environment system-prompt section**: injects a short Windows environment essentials section (encoding / path / process guardrails) into the agent's system prompt, toggled together with the master `enabled` switch;
 - **Zero runtime dependencies, zero build**: one `dsh plugin add` command and it's ready to use.
 
 ## Use cases
@@ -75,7 +74,7 @@ Override the config in the profile's `cordis.patch.yml` under the id `dsh-plugin
 
 | key | Default | Description |
 |---|---|---|
-| `enabled` | `true` | Master switch: controls both Toast notifications and the system-prompt section injection |
+| `enabled` | `true` | Master switch: controls Toast notifications, protocol-handler registration and click-to-open |
 | `cooldownMs` | `10000` | Minimum interval in milliseconds between two notifications of the same type in the same session |
 | `rootsOnly` | `true` | Notify only root sessions; subagents won't flood you |
 | `titlePrefix` | `'dsh'` | Notification title prefix |
