@@ -75,7 +75,12 @@ console.log('=== 场景 1：等你选择（ask_user_question）===')
 startTurn()
 emit('session/event', session, {
   type: 'user/message',
-  data: { message: { content: [{ type: 'text', text: '修复通知里会话名展示' }] } },
+  data: {
+    id: 'm1',
+    role: 'user',
+    source: { kind: 'user' },
+    content: [{ type: 'text', text: '修复通知里会话名展示' }],
+  },
 })
 emit('session/event', session, {
   type: 'tool/call',
@@ -88,7 +93,7 @@ emit('session/event', session, {
 await sleep(6500)
 
 console.log('=== 场景 2：任务完成 ===')
-emit('session/event', session, { type: 'tool/result', data: { message: { callId: 'c1' } } })
+emit('session/event', session, { type: 'tool/result', data: { message: { toolCallId: 'c1' } } })
 // 演练 session/title 事件缓存：此时标题应由新事件覆盖快照里的旧标题。
 emit('session/event', session, { type: 'session/title', data: { title: '修复通知里会话名展示' } })
 emit('session/event', session, { type: 'turn/end', data: { reason: { kind: 'completed' } } })
