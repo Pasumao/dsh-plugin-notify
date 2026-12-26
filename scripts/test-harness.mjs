@@ -17,20 +17,26 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 /** 记录 ctx.on 注册的处理器，便于手动派发事件。 */
 const handlers = new Map()
-const ctx = {
-  agents: { list: () => [] },
-  /** mock workspaceRegistry：test-session 归属「dsh-plugin-notify」工作区。 */
+const services = {
+  /** mock workspaceRegistry：test-session 归属「dsh-notify」工作区。 */
   workspaceRegistry: {
     list: () => [
       {
         id: 'ws-1',
-        path: 'D:\\dsh\\plugins\\dsh-plugin-notify',
-        title: 'dsh-plugin-notify',
+        path: 'D:\\dsh-workspace\\dsh-notify',
+        title: 'dsh-notify',
         sessionIds: ['test-session'],
       },
     ],
   },
-  // 故意不提供 sessionTitle 服务：验证「直接折会话日志 session/title」路径。
+  // 故意不提供 sessionTitle 服务：验证「折 session.snapshotEvents()」路径。
+}
+const ctx = {
+  agents: { list: () => [] },
+  /** 真实 Cordis 通过 ctx.get(name) 取可选服务；不要求写进 inject。 */
+  get(name) {
+    return services[name]
+  },
   on(name, cb) {
     if (!handlers.has(name)) handlers.set(name, [])
     handlers.get(name).push(cb)
@@ -54,9 +60,9 @@ const emit = (name, ...args) => {
 
 const session = {
   id: 'test-session',
-  header: { cwd: 'D:\\dsh\\plugins\\dsh-plugin-notify' }, // 无 delegationDepth = 根会话
-  // 会话日志（与真实 dsh Session.events 同形）：含 session/title 事件。
-  events: [{ type: 'session/title', data: { title: '画一只赛博朋克猫' } }],
+  header: { cwd: 'D:\\dsh-workspace\\dsh-notify' }, // 无 delegationDepth = 根会话
+  // 0.3.0-rc.5 的会话日志入口是 snapshotEvents()，不再有 events 数组。
+  snapshotEvents: () => [{ type: 'session/title', data: { title: '查询当前运行的dsh版本' } }],
 }
 const agent = { id: 'test-session', status: 'running', session }
 
@@ -69,7 +75,7 @@ console.log('=== 场景 1：等你选择（ask_user_question）===')
 startTurn()
 emit('session/event', session, {
   type: 'user/message',
-  data: { message: { content: [{ type: 'text', text: '画一只赛博朋克猫' }] } },
+  data: { message: { content: [{ type: 'text', text: '修复通知里会话名展示' }] } },
 })
 emit('session/event', session, {
   type: 'tool/call',
@@ -83,6 +89,8 @@ await sleep(6500)
 
 console.log('=== 场景 2：任务完成 ===')
 emit('session/event', session, { type: 'tool/result', data: { message: { callId: 'c1' } } })
+// 演练 session/title 事件缓存：此时标题应由新事件覆盖快照里的旧标题。
+emit('session/event', session, { type: 'session/title', data: { title: '修复通知里会话名展示' } })
 emit('session/event', session, { type: 'turn/end', data: { reason: { kind: 'completed' } } })
 emit('agent/status', { agent, status: 'idle' })
 await sleep(6500)
