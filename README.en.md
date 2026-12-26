@@ -12,9 +12,9 @@
 
 [中文](./README.md) | **English**
 
-**Native Windows toast notifications for dsh**: when the agent stops running (finished / aborted / error / waiting for your choice / session closed), a native Windows Toast pops up automatically with two body lines: `会话:xxx` then `工作区:xxx` (for the waiting notification: `摘要:xxx` then `会话:xxx`) — switch away from the window during long tasks and one glance at the toast tells you whether it's done.
+**Native Windows toast notifications for dsh**: when the agent stops running (finished / aborted / error / waiting for your choice / session closed), a native Windows Toast pops up automatically with two body lines: `会话:xxx` then `工作区:xxx` (for the waiting notification: `摘要:xxx` then `会话:xxx`); click a notification to jump straight back to that DSH conversation — switch away from the window during long tasks and one glance at the toast tells you whether it's done.
 
-Zero runtime dependencies, zero build; one `dsh plugin add` command and it's ready to use.
+Zero runtime dependencies, zero build (an ESM host half plus a hand-written browser half); one `dsh plugin add` command and it's ready to use.
 
 ## Message layout
 
@@ -35,6 +35,7 @@ A waiting-for-choice notification (example title `dsh · 在等你选择`, two b
 ## Features
 
 - **Native Windows Toast notifications**: when the agent stops running (finished / aborted / error / output limit reached / waiting for your choice / session closed), a system notification pops up automatically; regular notifications show two fixed body lines — `会话:xxx` then `工作区:xxx` — while the waiting notification has three lines: title, `摘要:xxx`, `会话:xxx` (no workspace), with no duplicate task title or timestamp;
+- **Click to jump back**: clicking any notification triggers the per-user `dshnotify://` protocol handler, which writes a click mailbox and focuses DSH; the page then calls `uiWorkspace.openSession()` to switch to the session that produced the notification (clicks are valid for 10 minutes; an expired/deleted session or missing `dsh://open` registration is ignored/focuses only, never affecting notifications);
 - **Anti-spam**: `rootsOnly` defaults to notifying only root sessions, so subagents won't flood you; `cooldownMs` sets the minimum interval between two notifications of the same type in the same session;
 - **Security hardening**: the notification child process runs with a sanitized environment (variables whose names contain KEY / SECRET / TOKEN / PASSWORD are stripped, preventing credential leaks) — no leftover credentials or stray processes;
 - **Windows environment system-prompt section**: injects a short Windows environment essentials section (encoding / path / process guardrails) into the agent's system prompt, toggled together with the master `enabled` switch;
@@ -64,9 +65,9 @@ npm install
 # Mount into the profile as a link: dependency (package name: dsh-notify)
 ```
 
-After installing, restart dsh (restart the DSH Desktop app if that is what you use) and the plugin is active.
+After installing, restart dsh (restart the DSH Desktop app if that is what you use) and the plugin is active. When loaded, the plugin registers the `dshnotify://` protocol handler in the current user's registry (`HKCU\Software\Classes\dshnotify`); the click script runs PowerShell 5.1 via `conhost --headless`, so no console window appears.
 
-> Compatibility: Windows 10/11 · Node ≥ 22.5 · verified compatible with 0.3.0-rc.5 via a full host-API audit.
+> Compatibility: Windows 10 1809+ / Windows 11 · Node ≥ 22.5 · verified compatible with 0.3.0-rc.5 via a full host-API audit.
 
 ## Configuration
 
@@ -84,6 +85,7 @@ Override the config in the profile's `cordis.patch.yml` under the id `dsh-plugin
 ```powershell
 node scripts/selfcheck.mjs      # Structural self-check (offline, zero dependencies)
 node scripts/test-format.mjs    # Offline unit tests for message text / label resolution (no toast)
+node scripts/test-click.mjs     # Offline unit tests for click-to-open (no toast, no registry writes)
 node scripts/test-harness.mjs   # Fires three real Toast notifications as a self-test
 ```
 
@@ -92,6 +94,11 @@ node scripts/test-harness.mjs   # Fires three real Toast notifications as a self
 - **Not receiving notifications?** Check that Windows "Settings → System → Notifications" allows PowerShell to show notifications, and that you are not in Focus Assist / Do Not Disturb mode;
 - **Only root-session notifications?** Keep the default `rootsOnly: true`; change it to `false` when you need to watch subagents;
 - **Notifications too frequent?** Just increase `cooldownMs` (default 10000ms).
+- **Clicking a notification doesn't jump?** Make sure DSH was restarted after the plugin loaded, then check that `HKCU\Software\Classes\dshnotify\shell\open\command` exists (restarting DSH re-registers it after an overwrite upgrade). To remove the protocol entry after uninstalling:
+
+  ```powershell
+  reg delete HKCU\Software\Classes\dshnotify /f
+  ```
 
 ## Related plugins
 

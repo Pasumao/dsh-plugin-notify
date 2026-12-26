@@ -1,11 +1,12 @@
 {
   "name": "dsh-notify",
-  "description": "Native Windows toast notifications for DeepSeek Harness (dsh), with a Windows-focused system prompt section. Pops the moment the agent stops running — finished / aborted / error / output limit / waiting for your choice / session closed — with a session and workspace label (or task summary and session while waiting), so you can switch windows during long tasks and catch the toast instead of watching a spinner. Pure host-side, zero dependencies, zero build.",
-  "version": "0.2.2",
+  "description": "Native Windows toast notifications for DeepSeek Harness (dsh), with a Windows-focused system prompt section. Pops the moment the agent stops running — finished / aborted / error / output limit / waiting for your choice / session closed — with a session and workspace label (or task summary and session while waiting), and clicking the toast jumps straight to that conversation. Zero dependencies, zero build.",
+  "version": "0.3.0",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
     ".": "./lib/index.js",
+    "./client": "./lib/client.js",
     "./package.json": "./package.json"
   },
   "files": [
@@ -20,7 +21,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "test": "node scripts/test-format.mjs",
+    "test": "node scripts/test-format.mjs && node scripts/test-click.mjs && node scripts/selfcheck.mjs",
     "smoke": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/smoke-notice.ps1",
     "pack": "npm pack",
     "selfcheck": "node scripts/selfcheck.mjs"
@@ -55,6 +56,12 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-workspace"
+      ]
     }
   }
 }
