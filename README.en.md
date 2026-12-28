@@ -66,7 +66,7 @@ npm install
 
 After installing, restart dsh (restart the DSH Desktop app if that is what you use) and the plugin is active. When loaded, the plugin registers the `dshnotify://` protocol handler in the current user's registry (`HKCU\Software\Classes\dshnotify`); the click script runs PowerShell 5.1 via `conhost --headless`, so no console window appears.
 
-> Compatibility: Windows 10 1809+ / Windows 11 · Node ≥ 22.5 · verified compatible with 0.3.0-rc.5 via a full host-API audit.
+> Compatibility: Windows 10 1809+ / Windows 11 · Node ≥ 22.5 · verified compatible with and adapted to 0.4.0 via a full host-API audit.
 
 ## Configuration
 
@@ -84,6 +84,7 @@ Override the config in the profile's `cordis.patch.yml` under the id `dsh-plugin
 ```powershell
 node scripts/selfcheck.mjs      # Structural self-check (offline, zero dependencies)
 node scripts/test-format.mjs    # Offline unit tests for message text / label resolution (no toast)
+node scripts/test-events.mjs    # Offline unit tests for session-event predicates (no toast)
 node scripts/test-click.mjs     # Offline unit tests for click-to-open (no toast, no registry writes)
 node scripts/test-harness.mjs   # Fires three real Toast notifications as a self-test
 ```

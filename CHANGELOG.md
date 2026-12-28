@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.2] - 2026-12-28
+
+- **DSH 0.4.0 宿主 API 适配**：
+  - 工作区主目录改按 `workspaceRegistry.environments.mainDirectory(defaultEnvironmentId)` 读取（0.4.0 移除 `Workspace.path`），旧宿主仍回退 `workspace.path`；`default-workspace` 标题映射为与界面一致的中文名 `默认工作区`，不再显示裸目录常量；
+  - 0.4.0 timed `ask_user_question` 超时会以 `{ pending: true, ... }` 文本 JSON 写入 `tool/result`，此时不再清空等待态；迟到的用户回答（`user/message`，`source.kind = 'user-question-reply'`）才清除等待态；
+  - `user/message` 只把 `source.kind = 'user'` 的真实用户输入记为任务摘要，过滤注入消息与回答消息；
+  - 根会话判定优先 `header.origin`（`subagent` 即子会话），无 `origin` 时保留 `delegationDepth` 回退；`turn/end` 新增的 `forked` 结束原因映射为「任务已停止」；
+- **测试**：新增 `scripts/test-events.mjs`（10 项，事件判定逻辑与配置规范化）；`test-format` 增至 17 项（environments 主目录、默认工作区中文名、旧宿主回退）；`npm test` 纳入 `test-events`；`test-harness` 的 `tool/result` fixture 对齐 0.4.0 文本 JSON 形状；
+- **内部优化**：`cooldownMs`/`summaryMaxChars` 非法值回退默认值（原 `cooldownMs` 非法会被静默清成 0 失去防刷屏）；等待态清空与文本截断去重；`notify()` 移除死分支并复用已解析的工作区标签；激活播种只查一次状态；日志调用统一可选链；浏览器半区卸载后不再处理在途轮询回调；
+- **文档与元数据**：README（中/英）、设计文稿同步 0.4.0 适配说明与测试命令；版本 0.3.1 → 0.3.2。
+
 ## [0.3.1] - 2026-12-26
 
 - **移除 Windows 环境系统提示段落注入**（0.2.0 引入；社区 PR #5，讨论 #4）：删除 `inject` 中的 `systemPrompt` 声明、`WINDOWS_PROMPT_SECTION` 常量与 `ctx.systemPrompt.section()` 注册，插件回归「只做通知」。理由：该段落与通知职责无关，且其中「Shell 是 Windows PowerShell（5.1 兼容）」「`Set-Content -Encoding UTF8` 会写 BOM」「控制台输出默认 GBK」等断言在装有 PowerShell 7 / Git Bash 等第三方外壳的宿主上已经过期，会主动误导 agent；环境守则类注入应由专门插件按实际 shell 探测后再决定写什么；
