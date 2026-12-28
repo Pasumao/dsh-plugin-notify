@@ -93,7 +93,15 @@ emit('session/event', session, {
 await sleep(6500)
 
 console.log('=== 场景 2：任务完成 ===')
-emit('session/event', session, { type: 'tool/result', data: { message: { toolCallId: 'c1' } } })
+emit('session/event', session, {
+  type: 'tool/result',
+  data: {
+    message: {
+      toolCallId: 'c1',
+      content: [{ type: 'text', text: '{"answers":[{"id":"q1","selected":["q1:0"]}]}' }],
+    },
+  },
+})
 // 演练 session/title 事件缓存：此时标题应由新事件覆盖快照里的旧标题。
 emit('session/event', session, { type: 'session/title', data: { title: '修复通知里会话名展示' } })
 emit('session/event', session, { type: 'turn/end', data: { reason: { kind: 'completed' } } })

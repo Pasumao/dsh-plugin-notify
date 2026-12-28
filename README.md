@@ -66,7 +66,7 @@ npm install
 
 装完重启 dsh 即生效（DSH Desktop 用户重启应用即可）。插件加载时会自动在当前用户注册表写入 `HKCU\Software\Classes\dshnotify` 协议处理器；点击处理脚本用 `conhost --headless` 运行 PowerShell 5.1，不弹控制台窗口。
 
-> 兼容性：Windows 10 1809+ / Windows 11 · Node ≥ 22.5 · 0.3.0-rc.5 经全部宿主 API 核对无破坏。
+> 兼容性：Windows 10 1809+ / Windows 11 · Node ≥ 22.5 · DSH 0.4.0 经全部宿主 API 核对并适配。
 
 ## 配置
 
@@ -84,6 +84,7 @@ npm install
 ```powershell
 node scripts/selfcheck.mjs      # 结构自检（离线、零依赖）
 node scripts/test-format.mjs    # 文案/标签解析离线单测（不弹 Toast）
+node scripts/test-events.mjs    # 事件状态判定离线单测（不弹 Toast）
 node scripts/test-click.mjs     # 通知点击跳转离线单测（不弹 Toast、不写注册表）
 node scripts/test-harness.mjs   # 弹三条真实 Toast 自测
 ```

@@ -5,6 +5,7 @@
  */
 import assert from 'node:assert/strict'
 import {
+  DEFAULT_WORKSPACE_LABEL,
   UNNAMED_SESSION,
   composeNotification,
   resolveSessionLabel,
@@ -116,6 +117,53 @@ test('按 workspaceRegistry.list() 的 sessionIds 匹配归属标题', () => {
 test('服务缺失时兜底会话 cwd 目录名', () => {
   const ctx = mockCtx()
   assert.equal(resolveWorkspaceLabel(ctx, { id: 's1', header: { cwd: 'D:\\dsh-workspace\\dsh-notify' } }), 'dsh-notify')
+})
+
+test('标题为空时按 0.4.0 方式取 environments.mainDirectory(defaultEnvironmentId)', () => {
+  let requested
+  const ctx = mockCtx({
+    workspaceRegistry: {
+      list: () => [{ title: '', defaultEnvironmentId: 'env-1', sessionIds: ['s1'] }],
+      environments: {
+        mainDirectory: (id) => {
+          requested = id
+          return 'E:\\projects\\my-project'
+        },
+      },
+    },
+  })
+  assert.equal(resolveWorkspaceLabel(ctx, { id: 's1', header: { cwd: 'D:\\fallback\\cwd-name' } }), 'my-project')
+  assert.equal(requested, 'env-1')
+})
+
+test('默认工作区 default-workspace 映射为与界面一致的中文名', () => {
+  assert.equal(DEFAULT_WORKSPACE_LABEL, '默认工作区')
+  const ctx = mockCtx({
+    workspaceRegistry: {
+      list: () => [{ title: 'default-workspace', defaultEnvironmentId: 'env-1', sessionIds: ['s1'] }],
+      environments: { mainDirectory: () => 'D:\\dsh\\default-workspace' },
+    },
+  })
+  assert.equal(resolveWorkspaceLabel(ctx, { id: 's1', header: { cwd: 'D:\\x' } }), '默认工作区')
+})
+
+test('mainDirectory 抛错时回退 cwd；旧宿主仍可用 workspace.path 兜底目录名', () => {
+  const failing = mockCtx({
+    workspaceRegistry: {
+      list: () => [{ title: '', defaultEnvironmentId: 'env-1', sessionIds: ['s1'] }],
+      environments: { mainDirectory: () => { throw new Error('environment unavailable') } },
+    },
+  })
+  assert.equal(
+    resolveWorkspaceLabel(failing, { id: 's1', header: { cwd: 'D:\\dsh-workspace\\dsh-notify' } }),
+    'dsh-notify',
+  )
+  const legacy = mockCtx({
+    workspaceRegistry: {
+      list: () => [{ title: '', path: 'D:\\legacy\\legacy-project', sessionIds: ['s1'] }],
+    },
+  })
+  assert.equal(resolveWorkspaceLabel(legacy, { id: 's1', header: { cwd: 'D:\\fallback\\cwd-name' } }), 'legacy-project')
 })
 
 test('registry 无 list 方法 / list 抛错时降级守卫兜底 cwd', () => {
